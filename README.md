@@ -12,24 +12,54 @@ npm run dev
 ## 验证与构建
 
 ```bash
+npm ci
 npm run test:run
+npm run typecheck
 npm run build
 npm run test:e2e
 ```
 
-生产文件位于 `dist/`。
+生产文件位于 `dist/`，线上服务器不需要安装 Node.js。
 
 ## 部署到现有 Nginx
 
 1. 在服务器创建一个版本目录，例如 `/var/www/personal-tools/releases/2026-07-29/`。
-2. 将 `dist/` 内的全部文件上传到该版本目录。
+2. 将 `dist/` 内的全部文件上传到该版本目录，例如：
+
+   ```bash
+   rsync -av --delete dist/ deploy@your-server:/var/www/personal-tools/releases/2026-07-29/
+   ```
+
 3. 将 `/var/www/personal-tools/current` 软链接切换到新版本目录。
 4. 复制 `nginx/personal-tools.conf`，把 `tools.your-domain.invalid` 替换为实际域名，把 `root` 替换为实际 `current` 目录。
-5. 按服务器现有方式启用 HTTPS。
-6. 检查 Nginx 配置并平滑重载。
+5. 按服务器现有的证书签发和续期方式启用 HTTPS；示例配置只监听 HTTP，不替代现有的 TLS 终止、证书续期或 HTTP 到 HTTPS 跳转。
+6. 在服务器检查配置，通过后再平滑重载：
+
+   ```bash
+   sudo nginx -t
+   sudo systemctl reload nginx
+   ```
+
 7. 访问 `https://实际域名/#/json` 验证站点。
 
-如果只允许个人访问，可在 Nginx 层增加 IP 白名单或 Basic Auth，不需要修改前端。
+部署前也可以在本机使用 Docker 仅做语法检查（不会修改服务器）：
+
+```bash
+docker run --rm \
+  -v "$PWD/nginx/personal-tools.conf:/etc/nginx/conf.d/default.conf:ro" \
+  nginx:alpine nginx -t
+```
+
+如果只允许个人访问，可在 Nginx 的 `server` 或 `location /` 中增加 Basic Auth，不需要修改前端：
+
+```nginx
+auth_basic "Personal tools";
+auth_basic_user_file /etc/nginx/.htpasswd-personal-tools;
+```
+
+密码文件应在服务器上用现有凭据管理流程创建，并限制读取权限。也可以使用服务器已有的 IP 白名单方案。
+
+回滚时，将 `current` 软链接重新指向上一个版本目录，运行 `nginx -t`，然后平滑重载。
 
 ## 隐私
 

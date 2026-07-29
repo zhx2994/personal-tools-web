@@ -94,8 +94,12 @@ export function formatForZone(iso: string, zone: TimeZoneMode) {
   const date = new Date(iso)
   if (zone === 'utc') return date.toISOString().replace('T', ' ').replace('.000Z', ' UTC')
   return new Intl.DateTimeFormat('zh-CN', {
-    dateStyle: 'medium',
-    timeStyle: 'medium',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
     hour12: false,
     timeZoneName: 'short',
   }).format(date)

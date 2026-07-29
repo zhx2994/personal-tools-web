@@ -13,4 +13,11 @@ describe('TimestampTool', () => {
     expect(screen.getByText('1704067200000 毫秒')).toBeInTheDocument()
     expect(screen.getByText(/2024-01-01 00:00:00 UTC/)).toBeInTheDocument()
   })
+
+  it('switches to the detected local time zone without crashing', async () => {
+    render(<TimestampTool />)
+    await userEvent.selectOptions(screen.getByLabelText('显示时区'), 'local')
+    expect(screen.getByText(/当前时间：/)).toHaveTextContent(/时区：本地/)
+    expect(screen.getByRole('heading', { name: '时间戳' })).toBeInTheDocument()
+  })
 })

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { dateTimeToTimestamp, describeTimeZone, timestampToDate } from './timestampTransform'
+import {
+  dateTimeToTimestamp,
+  describeTimeZone,
+  formatForZone,
+  timestampToDate,
+} from './timestampTransform'
 
 describe('timestamp transforms', () => {
   it('auto-detects a 10-digit seconds timestamp', () => {
@@ -50,6 +55,11 @@ describe('timestamp transforms', () => {
       Intl.DateTimeFormat().resolvedOptions().timeZone,
     )
     expect(describeTimeZone(iso, 'local')).toMatch(/UTC[+-]\d{2}:\d{2}/)
+  })
+
+  it('formats the local zone without combining incompatible Intl options', () => {
+    expect(() => formatForZone('2024-01-01T00:00:00.000Z', 'local')).not.toThrow()
+    expect(formatForZone('2024-01-01T00:00:00.000Z', 'local')).toMatch(/2024/)
   })
 
   it('rejects invalid and out-of-range timestamp input', () => {

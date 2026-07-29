@@ -71,6 +71,14 @@ test('keeps sensitive input out of requests and the URL', async ({ page }) => {
   expect(requests.some((url) => url.includes(marker))).toBe(false)
 })
 
+test('switches the timestamp display to the local time zone without crashing', async ({ page }) => {
+  await page.goto('/#/timestamp')
+  await page.getByLabel('显示时区').selectOption('local')
+  await expect(page.getByText(/当前时间：/)).toContainText('时区：本地')
+  await expect(page.getByRole('heading', { name: '时间戳' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '当前工具遇到问题' })).toHaveCount(0)
+})
+
 test('fits desktop and mobile viewports without horizontal overflow', async ({ page }, testInfo) => {
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill(`{"long":"${'private-long-value-'.repeat(300)}"}`)

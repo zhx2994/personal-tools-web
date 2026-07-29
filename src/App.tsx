@@ -1,9 +1,21 @@
 import { AppShell } from './components/AppShell'
 import { useHashTool } from './state/hashTool'
 import { clearPersonalToolsData } from './state/storage'
+import { Base64Tool } from './tools/base64/Base64Tool'
+import { JsonTool } from './tools/json/JsonTool'
+import { TimestampTool } from './tools/timestamp/TimestampTool'
+import { UrlTool } from './tools/url/UrlTool'
+
+const toolViews = {
+  json: JsonTool,
+  base64: Base64Tool,
+  url: UrlTool,
+  timestamp: TimestampTool,
+}
 
 export function App() {
   const [activeTool, setActiveTool] = useHashTool()
+  const ActiveTool = toolViews[activeTool]
   const clearData = () => {
     clearPersonalToolsData()
     location.reload()
@@ -11,11 +23,7 @@ export function App() {
 
   return (
     <AppShell activeTool={activeTool} onToolChange={setActiveTool} onClearLocalData={clearData}>
-      <section className="empty-workspace">
-        <p className="eyebrow">当前工具</p>
-        <h1>个人工具箱</h1>
-        <p>快捷、私密、专注的本地转换工作区</p>
-      </section>
+      <ActiveTool />
     </AppShell>
   )
 }

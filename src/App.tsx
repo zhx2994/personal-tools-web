@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { AppShell } from './components/AppShell'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { useHashTool } from './state/hashTool'
 import { clearPersonalToolsData } from './state/storage'
 import { Base64Tool } from './tools/base64/Base64Tool'
@@ -15,15 +17,19 @@ const toolViews = {
 
 export function App() {
   const [activeTool, setActiveTool] = useHashTool()
+  const [storageVersion, setStorageVersion] = useState(0)
   const ActiveTool = toolViews[activeTool]
   const clearData = () => {
+    if (!window.confirm('清除四个工具在当前浏览器中的全部草稿？')) return
     clearPersonalToolsData()
-    location.reload()
+    setStorageVersion((version) => version + 1)
   }
 
   return (
     <AppShell activeTool={activeTool} onToolChange={setActiveTool} onClearLocalData={clearData}>
-      <ActiveTool />
+      <ErrorBoundary resetKey={`${activeTool}:${storageVersion}`}>
+        <ActiveTool key={`${activeTool}:${storageVersion}`} />
+      </ErrorBoundary>
     </AppShell>
   )
 }

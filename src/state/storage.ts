@@ -9,7 +9,8 @@ export function readDraft(tool: ToolId): string {
 }
 
 export function writeDraft(tool: ToolId, value: string): void {
-  window.localStorage.setItem(draftKey(tool), value)
+  if (value) window.localStorage.setItem(draftKey(tool), value)
+  else window.localStorage.removeItem(draftKey(tool))
 }
 
 export function clearPersonalToolsData(): void {

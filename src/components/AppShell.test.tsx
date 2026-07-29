@@ -15,5 +15,6 @@ describe('AppShell', () => {
     expect(screen.getAllByText('Base64').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: /打开 Base64/ }))
     expect(onToolChange).toHaveBeenCalledWith('base64')
+    expect(screen.getAllByRole('button', { name: '清除本地数据' })).toHaveLength(2)
   })
 })

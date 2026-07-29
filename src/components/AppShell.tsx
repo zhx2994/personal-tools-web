@@ -38,12 +38,22 @@ export function AppShell({ activeTool, onToolChange, onClearLocalData, children 
       </aside>
       <header className="mobile-header">
         <div className="brand"><span className="brand-mark"><Wrench size={18} /></span><strong>个人工具箱</strong></div>
-        <label>
-          <span className="sr-only">选择工具</span>
-          <select value={activeTool} onChange={(event) => onToolChange(event.target.value as ToolId)}>
-            {tools.map((tool) => <option key={tool.id} value={tool.id}>{tool.label}</option>)}
-          </select>
-        </label>
+        <div className="mobile-actions">
+          <label>
+            <span className="sr-only">选择工具</span>
+            <select value={activeTool} onChange={(event) => onToolChange(event.target.value as ToolId)}>
+              {tools.map((tool) => <option key={tool.id} value={tool.id}>{tool.label}</option>)}
+            </select>
+          </label>
+          <button
+            className="mobile-clear-data"
+            onClick={onClearLocalData}
+            aria-label="清除本地数据"
+            title="清除本地数据"
+          >
+            <Trash2 size={18} />
+          </button>
+        </div>
       </header>
       <main className="workspace">{children}</main>
     </div>

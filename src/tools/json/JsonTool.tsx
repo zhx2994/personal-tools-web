@@ -39,9 +39,16 @@ export function JsonTool() {
       onExample={() => setInput('{"name":"个人工具箱","local":true,"tools":["JSON","Base64","URL","时间戳"]}')}
       primaryLabel={`执行${labels[action]}`}
       controls={
-        <div className="segmented" aria-label="JSON 操作">
+        <div className="segmented" role="group" aria-label="JSON 操作">
           {(Object.keys(labels) as JsonAction[]).map((value) => (
-            <button key={value} data-active={action === value} onClick={() => setAction(value)}>{labels[value]}</button>
+            <button
+              key={value}
+              data-active={action === value}
+              aria-pressed={action === value}
+              onClick={() => setAction(value)}
+            >
+              {labels[value]}
+            </button>
           ))}
         </div>
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dateTimeToTimestamp, timestampToDate } from './timestampTransform'
+import { dateTimeToTimestamp, describeTimeZone, timestampToDate } from './timestampTransform'
 
 describe('timestamp transforms', () => {
   it('auto-detects a 10-digit seconds timestamp', () => {
@@ -41,5 +41,25 @@ describe('timestamp transforms', () => {
     const result = dateTimeToTimestamp('2024-02-31T10:00:00', 'utc')
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error.code).toBe('invalid-date-time')
+  })
+
+  it('labels UTC and the detected local zone with its UTC offset', () => {
+    const iso = '2024-01-01T00:00:00.000Z'
+    expect(describeTimeZone(iso, 'utc')).toBe('UTC')
+    expect(describeTimeZone(iso, 'local')).toContain(
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    )
+    expect(describeTimeZone(iso, 'local')).toMatch(/UTC[+-]\d{2}:\d{2}/)
+  })
+
+  it('rejects invalid and out-of-range timestamp input', () => {
+    expect(timestampToDate('not-a-number', 'seconds')).toMatchObject({
+      ok: false,
+      error: { code: 'invalid-timestamp' },
+    })
+    expect(timestampToDate('9007199254740991', 'seconds')).toMatchObject({
+      ok: false,
+      error: { code: 'out-of-range' },
+    })
   })
 })

@@ -28,9 +28,9 @@ export function UrlTool() {
       onExample={() => setInput(mode === 'encode' ? '关键词=个人工具箱&类型=开发' : '%E5%B7%A5%E5%85%B7%20%E7%AE%B1')}
       primaryLabel={mode === 'encode' ? '编码' : '解码'}
       controls={
-        <div className="segmented" aria-label="URL 组件操作">
-          <button data-active={mode === 'encode'} onClick={() => setMode('encode')}>编码</button>
-          <button data-active={mode === 'decode'} onClick={() => setMode('decode')}>解码</button>
+        <div className="segmented" role="group" aria-label="URL 组件操作">
+          <button aria-pressed={mode === 'encode'} data-active={mode === 'encode'} onClick={() => setMode('encode')}>编码</button>
+          <button aria-pressed={mode === 'decode'} data-active={mode === 'decode'} onClick={() => setMode('decode')}>解码</button>
         </div>
       }
     />

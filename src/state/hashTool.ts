@@ -18,14 +18,25 @@ export function readStoredTool(): ToolId | null {
   return TOOL_IDS.includes(value as ToolId) ? (value as ToolId) : null
 }
 
+function initialTool(): ToolId {
+  if (location.hash) return parseToolHash(location.hash) ?? 'json'
+  return readStoredTool() ?? 'json'
+}
+
 export function useHashTool() {
-  const [tool, setToolState] = useState<ToolId>(
-    () => parseToolHash(location.hash) ?? readStoredTool() ?? 'json',
-  )
+  const [tool, setToolState] = useState<ToolId>(initialTool)
 
   useEffect(() => {
     if (!parseToolHash(location.hash)) history.replaceState(null, '', toolHash(tool))
-    const onHashChange = () => setToolState(parseToolHash(location.hash) ?? 'json')
+    const onHashChange = () => {
+      const nextTool = parseToolHash(location.hash)
+      if (nextTool) {
+        setToolState(nextTool)
+        return
+      }
+      history.replaceState(null, '', toolHash('json'))
+      setToolState('json')
+    }
     addEventListener('hashchange', onHashChange)
     return () => removeEventListener('hashchange', onHashChange)
   }, [tool])

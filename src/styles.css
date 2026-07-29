@@ -212,8 +212,37 @@ select:focus-visible {
     background: white;
   }
 
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-clear-data {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
   .workspace {
     padding: 24px 16px 48px;
+  }
+}
+
+@media (max-width: 400px) {
+  .mobile-header .brand-mark {
+    display: none;
+  }
+
+  .mobile-header select {
+    max-width: 124px;
   }
 }
 

@@ -3,7 +3,7 @@ import { decodeUrlComponent, encodeUrlComponent } from './urlTransform'
 
 describe('URL component transforms', () => {
   it('round-trips Chinese, spaces, and query separators', () => {
-    const source = '关键词=工具 箱&类型=开发'
+    const source = '关键词=工具 箱&类型=开发?来源=#收藏'
     const encoded = encodeUrlComponent(source)
     expect(encoded.ok).toBe(true)
     if (encoded.ok) expect(decodeUrlComponent(encoded.value)).toEqual({ ok: true, value: source })

@@ -4,6 +4,7 @@ import { CopyButton } from '../../components/CopyButton'
 import { useStoredDraft } from '../../state/storage'
 import {
   dateTimeToTimestamp,
+  describeTimeZone,
   formatForZone,
   timestampToDate,
   type TimeZoneMode,
@@ -43,6 +44,8 @@ export function TimestampTool() {
   const [now, setNow] = useState(Date.now())
   const detectedZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
   const { mode, timestamp, dateTime, unit, zone } = draft
+  const currentIso = new Date(now).toISOString()
+  const resultZone = result ? describeTimeZone(result.iso, zone) : ''
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -72,10 +75,12 @@ export function TimestampTool() {
         <h1>时间戳</h1>
         <p>在秒、毫秒和明确时区的日期时间之间转换。</p>
       </header>
-      <p className="current-time">当前时间：{formatForZone(new Date(now).toISOString(), zone)}</p>
-      <div className="segmented" aria-label="时间转换方向">
-        <button data-active={mode === 'timestamp'} onClick={() => setDraft({ ...draft, mode: 'timestamp' })}>时间戳 → 日期</button>
-        <button data-active={mode === 'date'} onClick={() => setDraft({ ...draft, mode: 'date' })}>日期 → 时间戳</button>
+      <p className="current-time">
+        当前时间：{formatForZone(currentIso, zone)} · 时区：{describeTimeZone(currentIso, zone)}
+      </p>
+      <div className="segmented" role="group" aria-label="时间转换方向">
+        <button aria-pressed={mode === 'timestamp'} data-active={mode === 'timestamp'} onClick={() => setDraft({ ...draft, mode: 'timestamp' })}>时间戳 → 日期</button>
+        <button aria-pressed={mode === 'date'} data-active={mode === 'date'} onClick={() => setDraft({ ...draft, mode: 'date' })}>日期 → 时间戳</button>
       </div>
       <div
         className="timestamp-card"
@@ -99,7 +104,7 @@ export function TimestampTool() {
         </div>
         <div className="action-row">
           <button className="primary-button" onClick={run}>转换{mode === 'timestamp' ? '时间戳' : '日期'}</button>
-          <CopyButton value={result ? `${formatForZone(result.iso, zone)}\n${result.seconds} 秒\n${result.milliseconds} 毫秒` : ''} />
+          <CopyButton value={result ? `${formatForZone(result.iso, zone)}\n${result.seconds} 秒\n${result.milliseconds} 毫秒\n时区：${resultZone}` : ''} />
           <button className="secondary-button" onClick={useNow}><RefreshCw size={16} />使用当前时间</button>
           <button className="secondary-button" onClick={() => setDraft({ ...draft, timestamp: '1704067200', dateTime: '2024-01-01T00:00:00' })}>示例</button>
           <button className="quiet-button" onClick={() => { setDraft({ ...initialDraft, timestamp: '', dateTime: '' }); setResult(null); setError('') }}>清空</button>
@@ -108,7 +113,12 @@ export function TimestampTool() {
         {result && (
           <div className="timestamp-result" aria-live="polite">
             <Clock3 size={22} />
-            <div><strong>{formatForZone(result.iso, zone)}</strong><span>{result.seconds} 秒</span><span>{result.milliseconds} 毫秒</span></div>
+            <div>
+              <strong>{formatForZone(result.iso, zone)}</strong>
+              <span>{result.seconds} 秒</span>
+              <span>{result.milliseconds} 毫秒</span>
+              <span>时区：{resultZone}</span>
+            </div>
           </div>
         )}
       </div>

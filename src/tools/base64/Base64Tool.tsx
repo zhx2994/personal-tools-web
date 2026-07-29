@@ -28,9 +28,9 @@ export function Base64Tool() {
       onExample={() => setInput(mode === 'encode' ? '你好，个人工具箱 🧰' : '5L2g5aW977yM5Liq5Lq65bel5YW3566xIPCfp7A=')}
       primaryLabel={mode === 'encode' ? '编码' : '解码'}
       controls={
-        <div className="segmented" aria-label="Base64 操作">
-          <button data-active={mode === 'encode'} onClick={() => setMode('encode')}>编码</button>
-          <button data-active={mode === 'decode'} onClick={() => setMode('decode')}>解码</button>
+        <div className="segmented" role="group" aria-label="Base64 操作">
+          <button aria-pressed={mode === 'encode'} data-active={mode === 'encode'} onClick={() => setMode('encode')}>编码</button>
+          <button aria-pressed={mode === 'decode'} data-active={mode === 'decode'} onClick={() => setMode('decode')}>解码</button>
         </div>
       }
     />

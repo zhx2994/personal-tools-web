@@ -100,3 +100,15 @@ export function formatForZone(iso: string, zone: TimeZoneMode) {
     timeZoneName: 'short',
   }).format(date)
 }
+
+export function describeTimeZone(iso: string, zone: TimeZoneMode) {
+  if (zone === 'utc') return 'UTC'
+  const date = new Date(iso)
+  const offsetMinutes = -date.getTimezoneOffset()
+  const sign = offsetMinutes >= 0 ? '+' : '-'
+  const absoluteMinutes = Math.abs(offsetMinutes)
+  const hours = String(Math.floor(absoluteMinutes / 60)).padStart(2, '0')
+  const minutes = String(absoluteMinutes % 60).padStart(2, '0')
+  const name = Intl.DateTimeFormat().resolvedOptions().timeZone
+  return `本地（${name}，UTC${sign}${hours}:${minutes}）`
+}

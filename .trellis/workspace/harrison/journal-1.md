@@ -50,3 +50,24 @@ Deployed commit 74a02f7 to tools.hlaotou.com with an isolated Nginx virtual host
 ### Status
 
 [OK] **Completed**
+
+
+## Session 3: Create personal tools feature release skill
+
+**Date**: 2026-07-30
+**Task**: Create personal tools feature release skill
+**Branch**: `main`
+
+### Summary
+
+Created and installed the personal-tools-feature-release Codex skill with a validated repeat-release helper, production safety guards, rollback tests, forward testing, and updated deployment certificate compatibility guidance.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `1091f27` | (see git log) |
+
+### Status
+
+[OK] **Completed**

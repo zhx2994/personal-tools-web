@@ -17,11 +17,13 @@ describe('App', () => {
 
   it('clears only personal tool data after confirmation', async () => {
     localStorage.setItem('personal-tools:draft:json', '{"secret":true}')
+    localStorage.setItem('personal-tools:draft:url-params', 'secret=true')
     localStorage.setItem('unrelated', 'keep')
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<App />)
     await userEvent.click(screen.getAllByRole('button', { name: '清除本地数据' })[0])
     expect(localStorage.getItem('personal-tools:draft:json')).toBeNull()
+    expect(localStorage.getItem('personal-tools:draft:url-params')).toBeNull()
     expect(localStorage.getItem('unrelated')).toBe('keep')
     expect(screen.getByLabelText('JSON 输入')).toHaveValue('')
   })
@@ -32,5 +34,12 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'JSON' })).toBeInTheDocument()
     expect(location.hash).toBe('#/json')
+  })
+
+  it('opens the URL parameters tool from its direct hash', () => {
+    history.replaceState(null, '', '/#/url-params')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'URL 参数 ↔ JSON' })).toBeInTheDocument()
+    expect(screen.getByLabelText('URL 参数输入')).toBeInTheDocument()
   })
 })

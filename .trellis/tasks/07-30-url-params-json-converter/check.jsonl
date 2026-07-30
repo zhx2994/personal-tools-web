@@ -1,0 +1,4 @@
+{"file": ".trellis/tasks/07-30-url-params-json-converter/research/codebase-patterns.md", "reason": "Provides verified codebase patterns and the expected test coverage for review."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Checks that the new tool reuses established shared components and avoids duplicated helpers."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Checks the complete tool ID, route, registry, storage, UI, and test data flow."}
+{"file": ".trellis/spec/frontend/deployment-guidelines.md", "reason": "Checks the required build, production isolation, verification, and rollback gates."}

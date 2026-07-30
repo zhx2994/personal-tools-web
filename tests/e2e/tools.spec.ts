@@ -1,17 +1,23 @@
 import { expect, test } from '@playwright/test'
 
 async function openTool(page: import('@playwright/test').Page, tool: string) {
-  if (await page.getByLabel('选择工具').isVisible()) {
-    await page.getByLabel('选择工具').selectOption(tool)
+  const toolSelect = page.getByLabel('选择工具')
+  if (await toolSelect.isVisible()) {
+    await toolSelect.selectOption(tool)
+    await expect(toolSelect).toHaveValue(tool)
   } else {
     const labels: Record<string, string> = {
       json: 'JSON',
       base64: 'Base64',
       url: 'URL',
+      'url-params': 'URL 参数 ↔ JSON',
       timestamp: '时间戳',
     }
-    await page.getByRole('button', { name: `打开 ${labels[tool]}` }).click()
+    const toolButton = page.getByRole('button', { name: `打开 ${labels[tool]}`, exact: true })
+    await toolButton.click()
+    await expect(toolButton).toHaveAttribute('aria-current', 'page')
   }
+  await expect(page).toHaveURL(new RegExp(`#/${tool}$`))
 }
 
 test('formats JSON and opens all tools without reloading', async ({ page }) => {
@@ -26,6 +32,7 @@ test('formats JSON and opens all tools without reloading', async ({ page }) => {
   const tools = [
     ['base64', 'Base64'],
     ['url', 'URL 组件'],
+    ['url-params', 'URL 参数 ↔ JSON'],
     ['timestamp', '时间戳'],
     ['json', 'JSON'],
   ] as const
@@ -46,6 +53,8 @@ test('restores the active route and independent drafts after reload', async ({ p
   await page.getByLabel('文本输入').fill('base64 draft')
   await openTool(page, 'url')
   await page.getByLabel('文本输入').fill('url draft')
+  await openTool(page, 'url-params')
+  await page.getByLabel('URL 参数输入').fill('url params draft')
   await openTool(page, 'timestamp')
   await page.getByLabel('时间戳输入').fill('1704067200')
 
@@ -58,6 +67,24 @@ test('restores the active route and independent drafts after reload', async ({ p
   await expect(page.getByLabel('文本输入')).toHaveValue('base64 draft')
   await openTool(page, 'url')
   await expect(page.getByLabel('文本输入')).toHaveValue('url draft')
+  await openTool(page, 'url-params')
+  await expect(page.getByLabel('URL 参数输入')).toHaveValue('url params draft')
+})
+
+test('converts URL parameters and JSON in both directions', async ({ page }) => {
+  await page.goto('/#/url-params')
+  await page.getByLabel('URL 参数输入').fill('?name=%E5%B7%A5%E5%85%B7+%E7%AE%B1&tag=a&tag=b')
+  await page.getByRole('button', { name: '转换为 JSON' }).click()
+  await expect(page.getByLabel('JSON 输出')).toHaveValue(
+    '{\n  "name": "工具 箱",\n  "tag": [\n    "a",\n    "b"\n  ]\n}',
+  )
+
+  await page.getByRole('button', { name: 'JSON 转 URL 参数' }).click()
+  await page.getByLabel('JSON 输入').fill('{"name":"工具 箱","tag":["a","b"],"enabled":true}')
+  await page.getByRole('button', { name: '转换为 URL 参数' }).click()
+  await expect(page.getByLabel('URL 参数输出')).toHaveValue(
+    'name=%E5%B7%A5%E5%85%B7+%E7%AE%B1&tag=a&tag=b&enabled=true',
+  )
 })
 
 test('keeps sensitive input out of requests and the URL', async ({ page }) => {
@@ -67,6 +94,12 @@ test('keeps sensitive input out of requests and the URL', async ({ page }) => {
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill(`{"value":"${marker}"}`)
   await page.getByRole('button', { name: '执行格式化' }).click()
+  expect(page.url()).not.toContain(marker)
+  expect(requests.some((url) => url.includes(marker))).toBe(false)
+
+  await page.goto('/#/url-params')
+  await page.getByLabel('URL 参数输入').fill(`value=${marker}`)
+  await page.getByRole('button', { name: '转换为 JSON' }).click()
   expect(page.url()).not.toContain(marker)
   expect(requests.some((url) => url.includes(marker))).toBe(false)
 })
@@ -88,6 +121,15 @@ test('fits desktop and mobile viewports without horizontal overflow', async ({ p
     content: document.documentElement.scrollWidth,
   }))
   expect(widths.content).toBeLessThanOrEqual(widths.viewport)
+
+  await openTool(page, 'url-params')
+  await page.getByLabel('URL 参数输入').fill(`value=${'private-long-value-'.repeat(300)}`)
+  await page.getByRole('button', { name: '转换为 JSON' }).click()
+  const urlParamsWidths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(urlParamsWidths.content).toBeLessThanOrEqual(urlParamsWidths.viewport)
 
   if (testInfo.project.name.startsWith('mobile')) {
     await expect(page.getByLabel('选择工具')).toBeVisible()

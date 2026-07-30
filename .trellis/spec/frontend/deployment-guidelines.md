@@ -99,7 +99,7 @@ After deployment:
 - `nginx -t` succeeds and Nginx remains active.
 - Origin checks use hostname resolution directly to the source IP.
 - Public and origin HTML/assets match the local build hashes.
-- All hash routes load: JSON, Base64, URL, and timestamp.
+- All hash routes load: JSON, Base64, URL, URL parameters ↔ JSON, and timestamp.
 - Selecting the local timestamp zone does not enter the error boundary.
 - Existing default HTTP/TLS and named-site fingerprints match their baselines.
 - Certificate SAN, expiry, renewal schedule, and guarded reload hook are verified.

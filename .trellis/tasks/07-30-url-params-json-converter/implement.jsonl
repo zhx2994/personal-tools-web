@@ -1,0 +1,4 @@
+{"file": ".trellis/tasks/07-30-url-params-json-converter/research/codebase-patterns.md", "reason": "Provides the verified tool integration, local storage, transform, and testing patterns for implementation."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Requires reuse of existing layouts, registries, state, and transform result patterns before adding helpers."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Covers the tool ID and route data flow across state, registry, App, storage, and tests."}
+{"file": ".trellis/spec/frontend/deployment-guidelines.md", "reason": "Defines the static SPA build, release, isolation, verification, and rollback contract."}

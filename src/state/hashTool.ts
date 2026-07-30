@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const TOOL_IDS = ['json', 'base64', 'url', 'timestamp'] as const
+export const TOOL_IDS = ['json', 'base64', 'url', 'url-params', 'timestamp'] as const
 export type ToolId = (typeof TOOL_IDS)[number]
 const ACTIVE_TOOL_KEY = 'personal-tools:active-tool'
 

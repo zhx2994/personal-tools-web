@@ -8,6 +8,7 @@ describe('tool hash state', () => {
     ['#/json', 'json'],
     ['#/base64', 'base64'],
     ['#/url', 'url'],
+    ['#/url-params', 'url-params'],
     ['#/timestamp', 'timestamp'],
     ['#/unknown', null],
     ['', null],

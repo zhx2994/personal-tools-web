@@ -32,6 +32,7 @@ Required remote validation and reload:
 nginx -t
 systemctl reload nginx
 systemctl is-active nginx
+openssl x509 -in /etc/nginx/ssl/tools.hlaotou.com.pem -noout -checkend 2592000
 ```
 
 Release layout:
@@ -50,6 +51,7 @@ Release layout:
 | Existing sites | Default and unrelated server blocks remain byte-for-byte unchanged |
 | HTTP | Redirect normal traffic to HTTPS; preserve ACME challenge handling |
 | HTTPS | Use a certificate whose SAN includes the exact hostname |
+| Certificate lifetime | Require at least 30 days of remaining validity before cutover |
 | SPA | `try_files $uri $uri/ /index.html` |
 | Index caching | `Cache-Control: no-cache` |
 | Asset caching | `public, max-age=31536000, immutable` |
@@ -63,6 +65,8 @@ Release layout:
 |---|---|
 | Exact hostname already exists | Stop and inspect ownership; do not overwrite |
 | Certificate SAN misses hostname | Do not use it; issue a dedicated certificate |
+| Certificate expires within 30 days | Stop and renew before release |
+| Remote OpenSSL lacks `x509 -ext` | Parse SANs from `openssl x509 -noout -text`; keep compatibility with CentOS 7/OpenSSL 1.0.2 |
 | `nginx -t` fails | Do not reload; restore the staged configuration |
 | Origin HTML or asset hash differs | Do not cut over |
 | Existing default-site fingerprint changes | Roll back the new virtual host |
@@ -99,6 +103,9 @@ After deployment:
 - Selecting the local timestamp zone does not enter the error boundary.
 - Existing default HTTP/TLS and named-site fingerprints match their baselines.
 - Certificate SAN, expiry, renewal schedule, and guarded reload hook are verified.
+- Release evidence distinguishes the deployed feature SHA from any later
+  task/spec/journal commit that advances `main` without changing the live
+  application.
 
 ### 7. Wrong vs Correct
 

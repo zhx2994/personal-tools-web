@@ -1,0 +1,1 @@
+{"file": ".trellis/spec/frontend/deployment-guidelines.md", "reason": "Reusable static SPA deployment, isolated Nginx, TLS, verification, and rollback contracts"}

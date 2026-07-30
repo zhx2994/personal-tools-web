@@ -71,3 +71,25 @@ Created and installed the personal-tools-feature-release Codex skill with a vali
 ### Status
 
 [OK] **Completed**
+
+
+## Session 4: 发布 URL 参数与 JSON 互转工具
+
+**Date**: 2026-07-30
+**Task**: 发布 URL 参数与 JSON 互转工具
+**Branch**: `main`
+
+### Summary
+
+实现并发布 URL 参数与 JSON 双向转换工具，完成重复参数数组规则、全量自动化与真实浏览器验证；生产版本 25ae239-20260730T064940Z 已上线，并补充短 SSH 套接字与严格 CA 校验发布规范。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `25ae239` | (see git log) |
+| `a63b7ee` | (see git log) |
+
+### Status
+
+[OK] **Completed**

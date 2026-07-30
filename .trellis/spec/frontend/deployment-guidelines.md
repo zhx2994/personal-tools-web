@@ -71,6 +71,8 @@ Release layout:
 | Origin HTML or asset hash differs | Do not cut over |
 | Existing default-site fingerprint changes | Roll back the new virtual host |
 | Public HTTPS differs from origin unexpectedly | Check Cloudflare/cache before declaring success |
+| SSH control socket path exceeds the Unix-domain limit | Create the release-only temp directory under a short absolute path, keep mode `0700`, and preserve unconditional cleanup |
+| Python HTTPS verification has no configured default CA file | Use an explicit trusted CA bundle or the system `curl` trust store with strict verification; never weaken the public check with `-k` / `--insecure` |
 | Renewal hook reloads without validation | Replace with guarded `nginx -t && reload` |
 | Service is inactive after reload | Roll back immediately |
 
@@ -93,6 +95,8 @@ Before deployment:
 - Production build succeeds.
 - Record SHA-256 values for `index.html` and hashed assets.
 - Record status, selected headers, and body hash for the existing default site.
+- Exercise the actual SSH control-socket path before cutover; dry-run alone cannot detect the Unix-domain path-length limit.
+- Fetch the public HTTPS endpoint with the same strict TLS client used by post-cutover verification before allowing a cutover.
 
 After deployment:
 

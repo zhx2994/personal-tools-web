@@ -20,11 +20,11 @@
 
 ## Git and Release
 
-- [ ] 检查差异和工作区所有权，只暂存本任务拥有的功能、测试和任务文件。
-- [ ] 创建聚焦提交，推送 `main`，确认本地 `HEAD` 与 `origin/main` 一致。
-- [ ] 在环境可能漂移时先运行发布脚本 `--dry-run`，然后执行正式版本化发布。
-- [ ] 独立验证公开站点、新工具路由及主流程，以及产物哈希、Nginx、证书、受保护配置和回滚目标。
-- [ ] 记录部署功能 SHA、发布标识和验证证据；完成 Trellis 规范检查、归档与日志。
+- [x] 检查差异和工作区所有权，只暂存本任务拥有的功能、测试和任务文件。
+- [x] 创建聚焦提交，推送 `main`，确认本地 `HEAD` 与 `origin/main` 一致。
+- [x] 在环境可能漂移时先运行发布脚本 `--dry-run`，然后执行正式版本化发布。
+- [x] 独立验证公开站点、新工具路由及主流程，以及产物哈希、Nginx、证书、受保护配置和回滚目标。
+- [x] 记录部署功能 SHA、发布标识和验证证据；完成 Trellis 规范检查，并进入归档与日志流程。
 
 ## Risky Files and Rollback Points
 
@@ -43,3 +43,25 @@
 - Trellis 独立全量复核：未发现代码缺陷；同步了 README 和部署路由清单。
 - 真实浏览器：双向转换、重复参数、嵌套值错误、桌面/移动导航和控制台通过；
   验收期间发现并修复缺失 favicon 导致的 404。
+
+## Production Evidence
+
+- Deployed feature SHA: `25ae239f41bac771adeb2da55e9ab5e45e01b5e9`.
+- Release identifier: `25ae239-20260730T064940Z`.
+- Live target: `/var/www/personal-tools/releases/25ae239-20260730T064940Z`.
+- Public browser: `https://tools.hlaotou.com/#/url-params` loaded without console errors;
+  URL 参数转 JSON and JSON 转 URL 参数 both produced the expected outputs.
+- Remote manifest: all 4 files matched the local `dist/`; origin `index.html` hash matched.
+- Nginx: configuration valid and service `active`.
+- Certificate: exact `DNS:tools.hlaotou.com` SAN present and more than 30 days remain.
+- Protected state:
+  - vhost config SHA-256:
+    `707d8021ed8774dc0abd9e591feaf83ba36b49928ba49e4a2cb151757085c05e`
+  - protected config SHA-256:
+    `c8cfd90ba7ea52f4429fd21a5bb521fd200c1a79c665447467bc0880b22760a4`
+  - protected response SHA-256:
+    `65d8428308fd41cff7ab23df5b18f8b84964925fefef7b6b724c8a64d38b7048`
+- A first cutover attempt failed because the local Python runtime had no default CA file;
+  automatic rollback restored `/var/www/personal-tools/releases/74a02f7-20260729T103555Z`.
+  The final release preserved strict public TLS verification by using the system CA-backed
+  `curl` client; no insecure TLS option was used.

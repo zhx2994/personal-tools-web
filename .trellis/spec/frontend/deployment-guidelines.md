@@ -81,6 +81,8 @@ Release layout:
 | Public HTTPS differs from origin unexpectedly | Check Cloudflare/cache before declaring success |
 | SSH control socket path exceeds the Unix-domain limit | Create the release-only temp directory under a short absolute path, keep mode `0700`, and preserve unconditional cleanup |
 | Python HTTPS verification has no configured default CA file | Use an explicit trusted CA bundle or the system `curl` trust store with strict verification; never weaken the public check with `-k` / `--insecure` |
+| Cloudflare inserts client-specific analytics HTML | Compare public bytes using the preflight system curl client; retain strict TLS and exact asset hashes rather than stripping arbitrary HTML |
+| Protected site already returns non-200 before release | Capture HTTP status plus body as the baseline; require the same result after release and preserve its configuration |
 | Renewal hook reloads without validation | Replace with guarded `nginx -t && reload` |
 | Service is inactive after reload | Roll back immediately |
 
@@ -103,6 +105,8 @@ Before deployment:
 - Production build succeeds.
 - Record SHA-256 values for `index.html` and hashed assets.
 - Record status, selected headers, and body hash for the existing default site.
+- Propagate pipeline errors (`set -euo pipefail` on this Bash host) so a failed
+  curl request cannot produce an empty-body hash that silently passes a guard.
 - Exercise the actual SSH control-socket path before cutover; dry-run alone cannot detect the Unix-domain path-length limit.
 - Fetch the public HTTPS endpoint with the same strict TLS client used by post-cutover verification before allowing a cutover.
 

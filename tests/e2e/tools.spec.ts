@@ -142,3 +142,75 @@ test('fits desktop and mobile viewports without horizontal overflow', async ({ p
     await expect(page.getByRole('navigation', { name: '工具导航' })).toBeVisible()
   }
 })
+
+test('uses the full-width mobile shell at the tablet boundary', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/#/json')
+
+  await expect(page.getByLabel('选择工具')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: '工具导航' })).toBeHidden()
+  const workspaceWidth = await page.locator('.workspace').evaluate((element) => element.getBoundingClientRect().width)
+  expect(workspaceWidth).toBe(768)
+  const formatButton = page.getByRole('button', { name: '格式化', exact: true })
+  await expect(formatButton).toBeVisible()
+  expect(await formatButton.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true)
+
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await expect(page.getByRole('navigation', { name: '工具导航' })).toBeVisible()
+  await expect(page.getByLabel('选择工具')).toBeHidden()
+})
+
+test('resizes and focuses the shared text workspace', async ({ page }, testInfo) => {
+  await page.goto('/#/json')
+  await page.getByLabel('JSON 输入').fill('{"items":[1,2,3],"nested":{"ok":true}}')
+  await page.getByRole('button', { name: '执行格式化' }).click()
+
+  for (const control of [
+    page.getByRole('button', { name: '放大输入面板' }),
+    page.getByRole('button', { name: '复制结果' }),
+  ]) {
+    const controlBox = await control.boundingBox()
+    expect(controlBox).not.toBeNull()
+    expect(controlBox!.width).toBeGreaterThanOrEqual(44)
+    expect(controlBox!.height).toBeGreaterThanOrEqual(44)
+  }
+
+  const separator = page.getByRole('separator', { name: '调整输入和输出宽度' })
+  if (testInfo.project.name.startsWith('mobile')) {
+    await expect(separator).toBeHidden()
+    const inputBox = await page.getByLabel('JSON 输入').boundingBox()
+    const outputBox = await page.getByLabel('JSON 输出').boundingBox()
+    expect(inputBox).not.toBeNull()
+    expect(outputBox).not.toBeNull()
+    expect(outputBox!.y).toBeGreaterThan(inputBox!.y + inputBox!.height)
+  } else {
+    await expect(separator).toBeVisible()
+    await expect(separator).toHaveAttribute('aria-valuenow', '50')
+    await separator.focus()
+    await separator.press('ArrowRight')
+    await expect(separator).toHaveAttribute('aria-valuenow', '52')
+
+    const gridBox = await page.locator('.editor-grid').boundingBox()
+    const separatorBox = await separator.boundingBox()
+    expect(gridBox).not.toBeNull()
+    expect(separatorBox).not.toBeNull()
+    await page.mouse.move(
+      separatorBox!.x + separatorBox!.width / 2,
+      separatorBox!.y + separatorBox!.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(gridBox!.x + gridBox!.width * 0.7, gridBox!.y + gridBox!.height / 2)
+    await page.mouse.up()
+    await expect(separator).toHaveAttribute('aria-valuenow', '70')
+    await separator.dblclick()
+    await expect(separator).toHaveAttribute('aria-valuenow', '50')
+  }
+
+  await page.getByRole('button', { name: '放大输入面板' }).click()
+  await expect(page.getByLabel('JSON 输入')).toHaveValue('{"items":[1,2,3],"nested":{"ok":true}}')
+  await expect(page.getByLabel('JSON 输出')).toHaveCount(0)
+  await page.getByRole('button', { name: '恢复输入面板双栏视图' }).click()
+  await expect(page.getByLabel('JSON 输出')).toHaveValue(
+    '{\n  "items": [\n    1,\n    2,\n    3\n  ],\n  "nested": {\n    "ok": true\n  }\n}',
+  )
+})

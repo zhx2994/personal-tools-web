@@ -1,18 +1,21 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #17213b;
-  background: #f4f6fb;
+  color: #182230;
+  background: #f5f7fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #17213b;
-  --muted: #6f7890;
-  --line: #dfe4ee;
+  --ink: #182230;
+  --muted: #667085;
+  --line: #d7dee8;
+  --line-strong: #b8c2d1;
   --surface: #ffffff;
-  --surface-soft: #f8f9fc;
-  --accent: #5f60df;
-  --accent-soft: #ececff;
+  --surface-soft: #f1f4f8;
+  --accent: #514fd7;
+  --accent-strong: #4140b7;
+  --accent-soft: #eeedff;
   --danger: #b42318;
-  --shadow: 0 18px 48px rgba(28, 39, 72, 0.08);
+  --focus: rgba(81, 79, 215, 0.34);
+  --shadow: 0 8px 24px rgba(24, 34, 48, 0.06);
 }
 
 * {
@@ -39,9 +42,14 @@ button {
 button:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(95, 96, 223, 0.3);
+select:focus-visible,
+.editor-splitter:focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+button {
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
 .sr-only {
@@ -59,19 +67,19 @@ select:focus-visible {
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
 }
 
 .sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 28px 20px 22px;
+  padding: 20px 14px 16px;
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--line);
-  background: rgba(250, 251, 255, 0.92);
-  backdrop-filter: blur(18px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
@@ -81,11 +89,11 @@ select:focus-visible {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 9px;
   color: white;
   background: var(--accent);
 }
@@ -103,18 +111,18 @@ select:focus-visible {
 
 .sidebar nav {
   display: grid;
-  gap: 8px;
-  margin-top: 42px;
+  gap: 4px;
+  margin-top: 28px;
 }
 
 .nav-item {
-  min-height: 64px;
+  min-height: 56px;
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 11px 13px;
+  gap: 11px;
+  padding: 9px 10px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -127,12 +135,18 @@ select:focus-visible {
 
 .nav-item small {
   color: var(--muted);
+  font-size: 12px;
 }
 
 .nav-item[data-active="true"] {
-  border-color: #d8d9ff;
-  color: #4142b6;
+  border-color: #d4d2ff;
+  color: var(--accent-strong);
   background: var(--accent-soft);
+}
+
+.nav-item:hover:not([data-active="true"]) {
+  border-color: var(--line);
+  background: var(--surface-soft);
 }
 
 .privacy-note {
@@ -146,20 +160,20 @@ select:focus-visible {
 }
 
 .clear-data {
-  min-height: 42px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   cursor: pointer;
 }
 
 .workspace {
   min-width: 0;
-  padding: clamp(24px, 5vw, 72px);
+  padding: 20px 24px 24px;
 }
 
 .empty-workspace {
@@ -179,7 +193,7 @@ select:focus-visible {
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   .app-shell {
     grid-template-columns: 1fr;
   }
@@ -192,15 +206,15 @@ select:focus-visible {
     position: sticky;
     top: 0;
     z-index: 10;
-    min-height: 72px;
+    min-height: 64px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--line);
-    background: rgba(250, 251, 255, 0.94);
-    backdrop-filter: blur(18px);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
   }
 
   .mobile-header select {
@@ -208,7 +222,7 @@ select:focus-visible {
     max-width: 138px;
     padding: 0 34px 0 12px;
     border: 1px solid var(--line);
-    border-radius: 11px;
+    border-radius: 8px;
     background: white;
   }
 
@@ -226,13 +240,13 @@ select:focus-visible {
     place-items: center;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 11px;
+    border-radius: 8px;
     background: var(--surface);
     cursor: pointer;
   }
 
   .workspace {
-    padding: 24px 16px 48px;
+    padding: 18px 16px 32px;
   }
 }
 
@@ -247,16 +261,20 @@ select:focus-visible {
 }
 
 .tool-page {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .tool-header {
-  margin-bottom: 26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
 }
 
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   color: var(--accent);
   font-size: 12px;
   font-weight: 800;
@@ -266,76 +284,190 @@ select:focus-visible {
 
 .tool-header h1 {
   margin: 0;
-  font-size: clamp(32px, 5vw, 50px);
-  letter-spacing: -0.05em;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.035em;
 }
 
 .tool-header > p:last-child {
-  max-width: 680px;
-  margin: 12px 0 0;
+  max-width: 620px;
+  margin: 0 0 2px;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.55;
+  text-align: right;
 }
 
 .segmented {
   width: fit-content;
   display: flex;
   gap: 4px;
-  margin-bottom: 16px;
+  margin: 0;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: var(--surface-soft);
 }
 
 .segmented button {
-  min-height: 38px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   background: transparent;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .segmented button[data-active="true"] {
-  color: #4142b6;
-  background: var(--accent-soft);
+  color: var(--accent-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(24, 34, 48, 0.1);
+}
+
+.tool-toolbar {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(24, 34, 48, 0.04);
+}
+
+.tool-modes {
+  min-width: 0;
 }
 
 .editor-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  min-width: 0;
+  align-items: stretch;
 }
 
 .editor-panel {
   min-width: 0;
   overflow: hidden;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-.editor-panel > span {
-  padding: 13px 16px;
+.editor-panel-header {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
   border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.editor-panel-header > label {
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
 }
 
+.editor-panel-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.character-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.panel-icon-button {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.panel-icon-button:hover {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.editor-panel-actions .copy-wrap {
+  gap: 4px;
+}
+
+.editor-panel-actions .secondary-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.editor-panel-actions .secondary-button:hover:not(:disabled) {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
 .editor-panel textarea {
   width: 100%;
-  min-height: 390px;
-  resize: vertical;
-  padding: 18px;
+  height: calc(100dvh - 230px);
+  min-height: 480px;
+  max-height: 1100px;
+  resize: none;
+  overflow: auto;
+  padding: 16px;
   border: 0;
   outline: 0;
   color: var(--ink);
   background: transparent;
-  font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  tab-size: 2;
+  font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.editor-panel textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.editor-splitter {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: col-resize;
+}
+
+.editor-splitter > span {
+  width: 2px;
+  height: 52px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition: width 160ms ease, background-color 160ms ease;
+}
+
+.editor-splitter:hover > span,
+.editor-splitter:focus-visible > span {
+  width: 4px;
+  background: var(--accent);
 }
 
 .error-message {
@@ -343,12 +475,21 @@ select:focus-visible {
   color: var(--danger);
 }
 
+.workspace-error {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #f3c8c3;
+  border-radius: 8px;
+  background: #fff4f2;
+  font-size: 13px;
+}
+
 .action-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 16px;
+  margin: 0;
 }
 
 .primary-button,
@@ -360,7 +501,7 @@ select:focus-visible {
   justify-content: center;
   gap: 8px;
   padding: 0 17px;
-  border-radius: 12px;
+  border-radius: 7px;
   cursor: pointer;
 }
 
@@ -368,6 +509,11 @@ select:focus-visible {
   border: 1px solid var(--accent);
   color: white;
   background: var(--accent);
+}
+
+.primary-button:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
 }
 
 .secondary-button {
@@ -379,6 +525,12 @@ select:focus-visible {
   border: 1px solid transparent;
   color: var(--muted);
   background: transparent;
+}
+
+.secondary-button:hover:not(:disabled),
+.quiet-button:hover {
+  border-color: var(--line);
+  background: var(--surface-soft);
 }
 
 .secondary-button:disabled {
@@ -398,26 +550,32 @@ select:focus-visible {
 }
 
 .shortcut {
-  margin-left: auto;
   color: var(--muted);
   font-size: 12px;
+  white-space: nowrap;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .editor-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .editor-splitter {
+    display: none;
   }
 
   .editor-panel textarea {
-    min-height: 260px;
+    height: min(44dvh, 440px);
+    min-height: 300px;
   }
 }
 
 .recovery {
   max-width: 620px;
-  padding: 30px;
+  padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -438,12 +596,18 @@ select:focus-visible {
 }
 
 @media (max-width: 560px) {
+  .tool-header {
+    align-items: flex-start;
+  }
+
   .segmented {
     width: 100%;
+    overflow-x: auto;
   }
 
   .segmented button {
     flex: 1;
+    min-width: max-content;
   }
 
   .primary-button,
@@ -456,12 +620,27 @@ select:focus-visible {
     width: 100%;
     margin: 2px 0 0;
   }
+
+  .editor-panel-header {
+    align-items: flex-start;
+    padding-left: 12px;
+  }
+
+  .editor-panel-actions {
+    flex-wrap: wrap;
+  }
+
+  .character-count {
+    width: 100%;
+    text-align: right;
+  }
 }
 
 .timestamp-card {
+  max-width: 1080px;
   padding: clamp(18px, 4vw, 30px);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -495,7 +674,7 @@ select:focus-visible {
   min-height: 48px;
   padding: 0 13px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 7px;
   color: var(--ink);
   background: var(--surface-soft);
 }
@@ -506,7 +685,8 @@ select:focus-visible {
   gap: 14px;
   margin-top: 22px;
   padding: 18px;
-  border-radius: 14px;
+  border: 1px solid #d8d6ff;
+  border-radius: 8px;
   background: var(--accent-soft);
 }
 
@@ -523,5 +703,33 @@ select:focus-visible {
 @media (max-width: 900px) {
   .timestamp-fields {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .tool-header {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tool-header > p:last-child {
+    margin: 0;
+    text-align: left;
+  }
+
+  .tool-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tool-toolbar .action-row {
+    width: 100%;
+  }
+
+  .editor-panel textarea {
+    height: 42dvh;
+    min-height: 280px;
   }
 }

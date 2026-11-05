@@ -115,3 +115,26 @@ Redesigned the shared text tools as a light professional developer workspace wit
 ### Status
 
 [OK] **Completed**
+
+
+## Session 6: Publish direct text actions via SSH 2994
+
+**Date**: 2026-11-05
+**Task**: Publish direct text actions via SSH 2994
+**Branch**: `main`
+
+### Summary
+
+Published the light workspace and direct text actions as release 010ce2e-20261105T085303Z. Recorded production SSH port 2994 in the project spec and personal release Skill; port 22 is rejected. Verified exact artifact hashes, strict HTTPS, 18 public desktop/mobile browser tests, and unchanged Nginx/default-site/protected-site fingerprints. Preserved the pre-existing protected root HTTP 502 response. Public checks now use system curl because Cloudflare injects analytics HTML for Python urllib.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `c9bae0d` | (see git log) |
+| `010ce2e` | (see git log) |
+| `ac85b41` | (see git log) |
+
+### Status
+
+[OK] **Completed**

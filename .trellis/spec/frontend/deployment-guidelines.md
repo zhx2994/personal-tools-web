@@ -28,6 +28,14 @@ git rev-parse --short HEAD
 
 Required remote validation and reload:
 
+Production SSH endpoint: `root@43.173.89.90` on port **2994**. The user confirmed
+this port on 2026-11-05. All SSH, SCP, and control-socket connections must use
+2994 explicitly; do not default or fall back to port 22.
+
+```bash
+ssh -p 2994 -i /Users/zhanghaixin/.ssh/Identity root@43.173.89.90
+```
+
 ```bash
 nginx -t
 systemctl reload nginx

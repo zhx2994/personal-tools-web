@@ -40,6 +40,6 @@ describe('App', () => {
     history.replaceState(null, '', '/#/url-params')
     render(<App />)
     expect(screen.getByRole('heading', { name: 'URL 参数 ↔ JSON' })).toBeInTheDocument()
-    expect(screen.getByLabelText('URL 参数输入')).toBeInTheDocument()
+    expect(screen.getByLabelText('输入内容')).toBeInTheDocument()
   })
 })

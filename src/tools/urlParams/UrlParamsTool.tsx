@@ -12,8 +12,9 @@ export function UrlParamsTool() {
   const [mode, setMode] = useState<UrlParamsMode>('params-to-json')
   const paramsToJson = mode === 'params-to-json'
 
-  const run = () => {
-    const result = paramsToJson ? urlParamsToJson(input) : jsonToUrlParams(input)
+  const run = (nextMode: UrlParamsMode) => {
+    setMode(nextMode)
+    const result = nextMode === 'params-to-json' ? urlParamsToJson(input) : jsonToUrlParams(input)
     if (result.ok) {
       setOutput(result.value)
       setError('')
@@ -23,44 +24,24 @@ export function UrlParamsTool() {
     }
   }
 
-  const switchMode = (nextMode: UrlParamsMode) => {
-    setMode(nextMode)
-    setOutput('')
-    setError('')
-  }
-
   return (
     <TextToolLayout
       title="URL 参数 ↔ JSON"
       description="在查询参数和 JSON 对象之间互转；重复参数会保留为数组。"
-      inputLabel={paramsToJson ? 'URL 参数输入' : 'JSON 输入'}
-      outputLabel={paramsToJson ? 'JSON 输出' : 'URL 参数输出'}
+      inputLabel="输入内容"
+      outputLabel="处理结果"
       input={input}
       output={output}
       error={error}
       onInputChange={setInput}
-      onRun={run}
+      onRun={() => run(mode)}
       onClear={() => { setInput(''); setOutput(''); setError('') }}
       onExample={() => setInput(paramsToJson ? '?name=工具+箱&tag=a&tag=b' : '{"name":"工具 箱","tag":["a","b"]}')}
-      primaryLabel={paramsToJson ? '转换为 JSON' : '转换为 URL 参数'}
-      controls={
-        <div className="segmented" role="group" aria-label="URL 参数与 JSON 操作">
-          <button
-            aria-pressed={paramsToJson}
-            data-active={paramsToJson}
-            onClick={() => switchMode('params-to-json')}
-          >
-            URL 参数转 JSON
-          </button>
-          <button
-            aria-pressed={!paramsToJson}
-            data-active={!paramsToJson}
-            onClick={() => switchMode('json-to-params')}
-          >
-            JSON 转 URL 参数
-          </button>
-        </div>
-      }
+      shortcutLabel={paramsToJson ? 'URL 参数转 JSON' : 'JSON 转 URL 参数'}
+      actions={[
+        { label: 'URL 参数转 JSON', onRun: () => run('params-to-json') },
+        { label: 'JSON 转 URL 参数', onRun: () => run('json-to-params') },
+      ]}
     />
   )
 }

@@ -1,6 +1,6 @@
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 import { CopyButton } from './CopyButton'
 
 interface TextToolLayoutProps {
@@ -15,8 +15,8 @@ interface TextToolLayoutProps {
   onRun: () => void
   onClear: () => void
   onExample: () => void
-  primaryLabel: string
-  controls?: ReactNode
+  shortcutLabel: string
+  actions: { label: string; onRun: () => void }[]
 }
 
 export function TextToolLayout(props: TextToolLayoutProps) {
@@ -104,12 +104,17 @@ export function TextToolLayout(props: TextToolLayoutProps) {
         <p>{props.description}</p>
       </header>
       <div className="tool-toolbar">
-        <div className="tool-modes">{props.controls}</div>
+        <div className="transform-actions" role="group" aria-label={`${props.title}操作`}>
+          {props.actions.map((action) => (
+            <button type="button" className="primary-button" key={action.label} onClick={action.onRun}>
+              {action.label}
+            </button>
+          ))}
+        </div>
         <div className="action-row">
-          <button className="primary-button" onClick={props.onRun}>{props.primaryLabel}</button>
           <button className="secondary-button" onClick={props.onExample}>示例</button>
           <button className="quiet-button" onClick={props.onClear}>清空</button>
-          <span className="shortcut">⌘/Ctrl + Enter</span>
+          <span className="shortcut">⌘/Ctrl + Enter：{props.shortcutLabel}</span>
         </div>
       </div>
       {props.error && <p className="error-message workspace-error" role="alert">{props.error}</p>}

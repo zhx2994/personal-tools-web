@@ -26,7 +26,7 @@ test('formats JSON and opens all tools without reloading', async ({ page }) => {
     document.documentElement.dataset.navigationSentinel = 'same-document'
   })
   await page.getByLabel('JSON 输入').fill('{"ok":true}')
-  await page.getByRole('button', { name: '执行格式化' }).click()
+  await page.getByRole('button', { name: '格式化' }).click()
   await expect(page.getByLabel('JSON 输出')).toHaveValue('{\n  "ok": true\n}')
 
   const tools = [
@@ -50,11 +50,11 @@ test('restores the active route and independent drafts after reload', async ({ p
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill('{"draft":"json"}')
   await openTool(page, 'base64')
-  await page.getByLabel('文本输入').fill('base64 draft')
+  await page.getByLabel('输入内容').fill('base64 draft')
   await openTool(page, 'url')
-  await page.getByLabel('文本输入').fill('url draft')
+  await page.getByLabel('输入内容').fill('url draft')
   await openTool(page, 'url-params')
-  await page.getByLabel('URL 参数输入').fill('url params draft')
+  await page.getByLabel('输入内容').fill('url params draft')
   await openTool(page, 'timestamp')
   await page.getByLabel('时间戳输入').fill('1704067200')
 
@@ -64,25 +64,24 @@ test('restores the active route and independent drafts after reload', async ({ p
   await openTool(page, 'json')
   await expect(page.getByLabel('JSON 输入')).toHaveValue('{"draft":"json"}')
   await openTool(page, 'base64')
-  await expect(page.getByLabel('文本输入')).toHaveValue('base64 draft')
+  await expect(page.getByLabel('输入内容')).toHaveValue('base64 draft')
   await openTool(page, 'url')
-  await expect(page.getByLabel('文本输入')).toHaveValue('url draft')
+  await expect(page.getByLabel('输入内容')).toHaveValue('url draft')
   await openTool(page, 'url-params')
-  await expect(page.getByLabel('URL 参数输入')).toHaveValue('url params draft')
+  await expect(page.getByLabel('输入内容')).toHaveValue('url params draft')
 })
 
 test('converts URL parameters and JSON in both directions', async ({ page }) => {
   await page.goto('/#/url-params')
-  await page.getByLabel('URL 参数输入').fill('?name=%E5%B7%A5%E5%85%B7+%E7%AE%B1&tag=a&tag=b')
-  await page.getByRole('button', { name: '转换为 JSON' }).click()
-  await expect(page.getByLabel('JSON 输出')).toHaveValue(
+  await page.getByLabel('输入内容').fill('?name=%E5%B7%A5%E5%85%B7+%E7%AE%B1&tag=a&tag=b')
+  await page.getByRole('button', { name: 'URL 参数转 JSON' }).click()
+  await expect(page.getByLabel('处理结果')).toHaveValue(
     '{\n  "name": "工具 箱",\n  "tag": [\n    "a",\n    "b"\n  ]\n}',
   )
 
+  await page.getByLabel('输入内容').fill('{"name":"工具 箱","tag":["a","b"],"enabled":true}')
   await page.getByRole('button', { name: 'JSON 转 URL 参数' }).click()
-  await page.getByLabel('JSON 输入').fill('{"name":"工具 箱","tag":["a","b"],"enabled":true}')
-  await page.getByRole('button', { name: '转换为 URL 参数' }).click()
-  await expect(page.getByLabel('URL 参数输出')).toHaveValue(
+  await expect(page.getByLabel('处理结果')).toHaveValue(
     'name=%E5%B7%A5%E5%85%B7+%E7%AE%B1&tag=a&tag=b&enabled=true',
   )
 })
@@ -93,15 +92,52 @@ test('keeps sensitive input out of requests and the URL', async ({ page }) => {
   page.on('request', (request) => requests.push(request.url()))
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill(`{"value":"${marker}"}`)
-  await page.getByRole('button', { name: '执行格式化' }).click()
+  await page.getByRole('button', { name: '格式化' }).click()
   expect(page.url()).not.toContain(marker)
   expect(requests.some((url) => url.includes(marker))).toBe(false)
 
   await page.goto('/#/url-params')
-  await page.getByLabel('URL 参数输入').fill(`value=${marker}`)
-  await page.getByRole('button', { name: '转换为 JSON' }).click()
+  await page.getByLabel('输入内容').fill(`value=${marker}`)
+  await page.getByRole('button', { name: 'URL 参数转 JSON' }).click()
   expect(page.url()).not.toContain(marker)
   expect(requests.some((url) => url.includes(marker))).toBe(false)
+})
+
+test('pastes first and runs JSON, Base64 and URL actions directly', async ({ page, context }, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/#/base64')
+  await page.evaluate(() => navigator.clipboard.writeText('5L2g5aW9'))
+  await page.getByLabel('输入内容').click()
+  await page.getByLabel('输入内容').press('ControlOrMeta+V')
+  await expect(page.getByLabel('输入内容')).toHaveValue('5L2g5aW9')
+  await page.getByRole('button', { name: '解码', exact: true }).click()
+  await expect(page.getByLabel('处理结果')).toHaveValue('你好')
+  await expect(page.getByLabel('输入内容')).toHaveValue('5L2g5aW9')
+  await page.getByRole('button', { name: '复制结果' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('你好')
+  await page.getByLabel('输入内容').fill('工具')
+  await page.getByLabel('输入内容').press('ControlOrMeta+Enter')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByLabel('处理结果')).toHaveValue('')
+  await page.getByRole('button', { name: '编码', exact: true }).click()
+  await expect(page.getByLabel('处理结果')).toHaveValue('5bel5YW3')
+  await page.screenshot({ path: testInfo.outputPath('base64-direct-actions.png') })
+
+  await openTool(page, 'url')
+  await page.getByLabel('输入内容').fill('a%20b')
+  await page.getByRole('button', { name: '解码', exact: true }).click()
+  await expect(page.getByLabel('处理结果')).toHaveValue('a b')
+
+  await openTool(page, 'json')
+  await page.getByLabel('JSON 输入').fill(' { "ok": true } ')
+  await page.getByRole('button', { name: '压缩', exact: true }).click()
+  await expect(page.getByLabel('JSON 输出')).toHaveValue('{"ok":true}')
+  await page.getByRole('button', { name: '校验', exact: true }).click()
+  await expect(page.getByLabel('JSON 输出')).toHaveValue('JSON 有效')
+  await page.screenshot({ path: testInfo.outputPath('json-direct-actions.png') })
+  expect(errors).toEqual([])
 })
 
 test('switches the timestamp display to the local time zone without crashing', async ({ page }) => {
@@ -115,7 +151,7 @@ test('switches the timestamp display to the local time zone without crashing', a
 test('fits desktop and mobile viewports without horizontal overflow', async ({ page }, testInfo) => {
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill(`{"long":"${'private-long-value-'.repeat(300)}"}`)
-  await page.getByRole('button', { name: '执行格式化' }).click()
+  await page.getByRole('button', { name: '格式化' }).click()
   const widths = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
@@ -123,8 +159,8 @@ test('fits desktop and mobile viewports without horizontal overflow', async ({ p
   expect(widths.content).toBeLessThanOrEqual(widths.viewport)
 
   await openTool(page, 'url-params')
-  await page.getByLabel('URL 参数输入').fill(`value=${'private-long-value-'.repeat(300)}`)
-  await page.getByRole('button', { name: '转换为 JSON' }).click()
+  await page.getByLabel('输入内容').fill(`value=${'private-long-value-'.repeat(300)}`)
+  await page.getByRole('button', { name: 'URL 参数转 JSON' }).click()
   const urlParamsWidths = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
@@ -163,7 +199,7 @@ test('uses the full-width mobile shell at the tablet boundary', async ({ page })
 test('resizes and focuses the shared text workspace', async ({ page }, testInfo) => {
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill('{"items":[1,2,3],"nested":{"ok":true}}')
-  await page.getByRole('button', { name: '执行格式化' }).click()
+  await page.getByRole('button', { name: '格式化' }).click()
 
   for (const control of [
     page.getByRole('button', { name: '放大输入面板' }),

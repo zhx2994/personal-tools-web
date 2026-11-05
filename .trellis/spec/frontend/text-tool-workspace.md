@@ -28,8 +28,8 @@ interface TextToolLayoutProps {
   onRun: () => void
   onClear: () => void
   onExample: () => void
-  primaryLabel: string
-  controls?: ReactNode
+  shortcutLabel: string
+  actions: { label: string; onRun: () => void }[]
 }
 ```
 
@@ -50,6 +50,9 @@ when the tool contract genuinely differs and the behavior remains reusable.
 | Editor height | Viewport-aware desktop height; independently scrollable payload surfaces |
 | Touch target | Mode, copy, focus, and primary action controls are at least 44×44px |
 | Data | Layout state never changes transform values, routes, stored drafts, or privacy behavior |
+| Transform actions | Each named button executes immediately on current input; no separate mode selection and Execute button |
+| Input labels | Bidirectional tools use neutral input/result labels so users can paste either representation first |
+| Shortcut | Ctrl/Cmd+Enter repeats the last action; `shortcutLabel` explicitly names it |
 | Dependencies | Use React, CSS, and existing Lucide icons; no split-pane/editor package by default |
 
 ## 4. Validation & Error Matrix
@@ -61,7 +64,7 @@ when the tool contract genuinely differs and the behavior remains reusable.
 | Browser width drops to 960px or below | Hide separator and stack panels |
 | Browser width drops to 840px or below | Hide sidebar and expose mobile/top tool selection |
 | A panel is focused | Hide the other panel; restore the prior split state on exit |
-| Transform fails | Preserve input and announce the error with `role="alert"` |
+| Transform fails | Preserve input, clear obsolete output, and announce the error with `role="alert"` |
 | Payload is very long | Scroll inside its textarea; do not widen the document |
 | Reduced motion is requested | Avoid nonessential transitions and animation |
 
@@ -92,6 +95,10 @@ when the tool contract genuinely differs and the behavior remains reusable.
   Parameters; textareas remain independently scrollable.
 - Regression: all tool transforms, routes, drafts, copy, errors, timestamp, and
   local-only request checks continue to pass.
+- Direct actions: paste Base64 into a freshly opened tool, click Decode once,
+  assert the decoded result and unchanged input, and verify subsequent Encode
+  uses that explicit action instead of stale React mode state. Check the same
+  behavior for JSON and both URL conversion tools.
 
 ## 7. Wrong vs Correct
 
@@ -118,7 +125,8 @@ when the tool contract genuinely differs and the behavior remains reusable.
   onRun={run}
   onClear={clear}
   onExample={example}
-  primaryLabel="执行格式化"
+  shortcutLabel="格式化"
+  actions={[{ label: '格式化', onRun: run }]}
 />
 ```
 

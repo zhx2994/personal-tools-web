@@ -15,7 +15,8 @@ function renderLayout() {
     onRun: vi.fn(),
     onClear: vi.fn(),
     onExample: vi.fn(),
-    primaryLabel: '执行测试',
+    shortcutLabel: '执行测试',
+    actions: [{ label: '执行测试', onRun: vi.fn() }],
   }
   render(<TextToolLayout {...props} />)
   return props

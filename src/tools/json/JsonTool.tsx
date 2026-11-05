@@ -11,13 +11,15 @@ export function JsonTool() {
   const [error, setError] = useState('')
   const [action, setAction] = useState<JsonAction>('format')
 
-  const run = () => {
+  const run = (nextAction: JsonAction) => {
+    setAction(nextAction)
     const result =
-      action === 'format' ? formatJson(input) : action === 'minify' ? minifyJson(input) : validateJson(input)
+      nextAction === 'format' ? formatJson(input) : nextAction === 'minify' ? minifyJson(input) : validateJson(input)
     if (result.ok) {
       setOutput(result.value)
       setError('')
     } else {
+      setOutput('')
       const position = result.error.line ? `（第 ${result.error.line} 行，第 ${result.error.column} 列）` : ''
       setError(`${result.error.message}${position}`)
     }
@@ -34,24 +36,13 @@ export function JsonTool() {
       output={output}
       error={error}
       onInputChange={setInput}
-      onRun={run}
+      onRun={() => run(action)}
       onClear={() => { setInput(''); setOutput(''); setError('') }}
       onExample={() => setInput('{"name":"个人工具箱","local":true,"tools":["JSON","Base64","URL","时间戳"]}')}
-      primaryLabel={`执行${labels[action]}`}
-      controls={
-        <div className="segmented" role="group" aria-label="JSON 操作">
-          {(Object.keys(labels) as JsonAction[]).map((value) => (
-            <button
-              key={value}
-              data-active={action === value}
-              aria-pressed={action === value}
-              onClick={() => setAction(value)}
-            >
-              {labels[value]}
-            </button>
-          ))}
-        </div>
-      }
+      shortcutLabel={labels[action]}
+      actions={(Object.keys(labels) as JsonAction[]).map((value) => ({
+        label: labels[value], onRun: () => run(value),
+      }))}
     />
   )
 }

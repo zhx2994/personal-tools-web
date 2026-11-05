@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/frontend/text-tool-workspace.md", "reason": "Verify direct actions preserve source and avoid stale mode/result state"}
+{"file": ".trellis/spec/frontend/deployment-guidelines.md", "reason": "Verify port, TLS, public/origin hashes, existing-site isolation and rollback"}

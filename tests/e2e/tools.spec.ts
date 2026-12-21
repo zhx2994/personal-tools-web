@@ -1,26 +1,49 @@
 import { expect, test } from '@playwright/test'
 
-async function openTool(page: import('@playwright/test').Page, tool: string) {
-  const toolSelect = page.getByLabel('选择工具')
-  if (await toolSelect.isVisible()) {
-    await toolSelect.selectOption(tool)
-    await expect(toolSelect).toHaveValue(tool)
-  } else {
-    const labels: Record<string, string> = {
-      json: 'JSON',
-      base64: 'Base64',
-      url: 'URL',
-      'url-params': 'URL 参数 ↔ JSON',
-      timestamp: '时间戳',
-    }
-    const toolButton = page.getByRole('button', { name: `打开 ${labels[tool]}`, exact: true })
-    await toolButton.click()
-    await expect(toolButton).toHaveAttribute('aria-current', 'page')
-  }
+const TOOL_LABELS: Record<string, string> = {
+  json: 'JSON',
+  base64: 'Base64',
+  url: 'URL 组件',
+  'url-params': 'URL 参数 ↔ JSON',
+  timestamp: '时间戳',
+}
+
+async function openToolViaPalette(page: import('@playwright/test').Page, tool: string) {
+  await page.getByRole('button', { name: '快速切换工具' }).click()
+  const dialog = page.getByRole('dialog', { name: '快速切换工具' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('搜索工具').fill(TOOL_LABELS[tool])
+  await dialog.getByRole('option', { name: new RegExp(TOOL_LABELS[tool]) }).first().click()
+  await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(new RegExp(`#/${tool}$`))
 }
 
-test('formats JSON and opens all tools without reloading', async ({ page }) => {
+test('home launcher supports search, category filters, pinning, and recent tools', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '个人工具箱' })).toBeVisible()
+
+  await page.getByRole('button', { name: /时间日期/ }).click()
+  await expect(page.getByRole('button', { name: '打开 时间戳' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '打开 JSON' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: /全部/ }).click()
+  await page.getByRole('button', { name: '收藏 JSON' }).click()
+  await expect(page.getByText('已收藏 · 1')).toBeVisible()
+
+  await page.getByLabel('筛选工具').fill('querystring')
+  await expect(page.getByRole('button', { name: '打开 URL 参数 ↔ JSON' })).toBeVisible()
+  await page.getByRole('button', { name: '清空搜索' }).click()
+
+  await page.getByRole('button', { name: '打开 JSON' }).click()
+  await expect(page).toHaveURL(/#\/json$/)
+  await expect(page.getByRole('heading', { name: 'JSON' })).toBeVisible()
+
+  await page.getByRole('button', { name: '返回全部工具' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.getByLabel('最近使用').getByRole('button', { name: 'JSON' })).toBeVisible()
+})
+
+test('formats JSON and switches across all tools via command palette without reloading', async ({ page }) => {
   await page.goto('/#/json')
   await page.evaluate(() => {
     document.documentElement.dataset.navigationSentinel = 'same-document'
@@ -37,7 +60,7 @@ test('formats JSON and opens all tools without reloading', async ({ page }) => {
     ['json', 'JSON'],
   ] as const
   for (const [tool, heading] of tools) {
-    await openTool(page, tool)
+    await openToolViaPalette(page, tool)
     await expect(page).toHaveURL(new RegExp(`#/${tool}$`))
     await expect(page.getByRole('heading', { name: heading })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.dataset.navigationSentinel)).toBe(
@@ -49,25 +72,25 @@ test('formats JSON and opens all tools without reloading', async ({ page }) => {
 test('restores the active route and independent drafts after reload', async ({ page }) => {
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill('{"draft":"json"}')
-  await openTool(page, 'base64')
+  await openToolViaPalette(page, 'base64')
   await page.getByLabel('输入内容').fill('base64 draft')
-  await openTool(page, 'url')
+  await openToolViaPalette(page, 'url')
   await page.getByLabel('输入内容').fill('url draft')
-  await openTool(page, 'url-params')
+  await openToolViaPalette(page, 'url-params')
   await page.getByLabel('输入内容').fill('url params draft')
-  await openTool(page, 'timestamp')
+  await openToolViaPalette(page, 'timestamp')
   await page.getByLabel('时间戳输入').fill('1704067200')
 
   await page.reload()
   await expect(page).toHaveURL(/#\/timestamp$/)
   await expect(page.getByLabel('时间戳输入')).toHaveValue('1704067200')
-  await openTool(page, 'json')
+  await openToolViaPalette(page, 'json')
   await expect(page.getByLabel('JSON 输入')).toHaveValue('{"draft":"json"}')
-  await openTool(page, 'base64')
+  await openToolViaPalette(page, 'base64')
   await expect(page.getByLabel('输入内容')).toHaveValue('base64 draft')
-  await openTool(page, 'url')
+  await openToolViaPalette(page, 'url')
   await expect(page.getByLabel('输入内容')).toHaveValue('url draft')
-  await openTool(page, 'url-params')
+  await openToolViaPalette(page, 'url-params')
   await expect(page.getByLabel('输入内容')).toHaveValue('url params draft')
 })
 
@@ -103,7 +126,7 @@ test('keeps sensitive input out of requests and the URL', async ({ page }) => {
   expect(requests.some((url) => url.includes(marker))).toBe(false)
 })
 
-test('pastes first and runs JSON, Base64 and URL actions directly', async ({ page, context }, testInfo) => {
+test('pastes first and runs JSON, Base64 and URL actions directly', async ({ page, context }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -123,20 +146,18 @@ test('pastes first and runs JSON, Base64 and URL actions directly', async ({ pag
   await expect(page.getByLabel('处理结果')).toHaveValue('')
   await page.getByRole('button', { name: '编码', exact: true }).click()
   await expect(page.getByLabel('处理结果')).toHaveValue('5bel5YW3')
-  await page.screenshot({ path: testInfo.outputPath('base64-direct-actions.png') })
 
-  await openTool(page, 'url')
+  await openToolViaPalette(page, 'url')
   await page.getByLabel('输入内容').fill('a%20b')
   await page.getByRole('button', { name: '解码', exact: true }).click()
   await expect(page.getByLabel('处理结果')).toHaveValue('a b')
 
-  await openTool(page, 'json')
+  await openToolViaPalette(page, 'json')
   await page.getByLabel('JSON 输入').fill(' { "ok": true } ')
   await page.getByRole('button', { name: '压缩', exact: true }).click()
   await expect(page.getByLabel('JSON 输出')).toHaveValue('{"ok":true}')
   await page.getByRole('button', { name: '校验', exact: true }).click()
   await expect(page.getByLabel('JSON 输出')).toHaveValue('JSON 有效')
-  await page.screenshot({ path: testInfo.outputPath('json-direct-actions.png') })
   expect(errors).toEqual([])
 })
 
@@ -148,7 +169,14 @@ test('switches the timestamp display to the local time zone without crashing', a
   await expect(page.getByRole('heading', { name: '当前工具遇到问题' })).toHaveCount(0)
 })
 
-test('fits desktop and mobile viewports without horizontal overflow', async ({ page }, testInfo) => {
+test('fits desktop and mobile viewports without horizontal overflow and meets touch targets', async ({ page }) => {
+  await page.goto('/')
+  const homeWidths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(homeWidths.content).toBeLessThanOrEqual(homeWidths.viewport)
+
   await page.goto('/#/json')
   await page.getByLabel('JSON 输入').fill(`{"long":"${'private-long-value-'.repeat(300)}"}`)
   await page.getByRole('button', { name: '格式化' }).click()
@@ -158,7 +186,7 @@ test('fits desktop and mobile viewports without horizontal overflow', async ({ p
   }))
   expect(widths.content).toBeLessThanOrEqual(widths.viewport)
 
-  await openTool(page, 'url-params')
+  await openToolViaPalette(page, 'url-params')
   await page.getByLabel('输入内容').fill(`value=${'private-long-value-'.repeat(300)}`)
   await page.getByRole('button', { name: 'URL 参数转 JSON' }).click()
   const urlParamsWidths = await page.evaluate(() => ({
@@ -167,33 +195,28 @@ test('fits desktop and mobile viewports without horizontal overflow', async ({ p
   }))
   expect(urlParamsWidths.content).toBeLessThanOrEqual(urlParamsWidths.viewport)
 
-  if (testInfo.project.name.startsWith('mobile')) {
-    await expect(page.getByLabel('选择工具')).toBeVisible()
-    const clearButton = page.getByRole('button', { name: '清除本地数据' })
-    await expect(clearButton).toBeVisible()
-    const box = await clearButton.boundingBox()
-    expect(box?.width).toBeGreaterThanOrEqual(44)
-    expect(box?.height).toBeGreaterThanOrEqual(44)
-  } else {
-    await expect(page.getByRole('navigation', { name: '工具导航' })).toBeVisible()
-  }
+  const clearButton = page.getByRole('button', { name: '清除本地数据' })
+  await expect(clearButton).toBeVisible()
+  const box = await clearButton.boundingBox()
+  expect(box?.width).toBeGreaterThanOrEqual(44)
+  expect(box?.height).toBeGreaterThanOrEqual(44)
 })
 
-test('uses the full-width mobile shell at the tablet boundary', async ({ page }) => {
+test('uses full-width focused workspace across tablet and desktop viewports', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/#/json')
 
-  await expect(page.getByLabel('选择工具')).toBeVisible()
-  await expect(page.getByRole('navigation', { name: '工具导航' })).toBeHidden()
   const workspaceWidth = await page.locator('.workspace').evaluate((element) => element.getBoundingClientRect().width)
   expect(workspaceWidth).toBe(768)
   const formatButton = page.getByRole('button', { name: '格式化', exact: true })
   await expect(formatButton).toBeVisible()
   expect(await formatButton.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true)
 
-  await page.setViewportSize({ width: 1024, height: 768 })
-  await expect(page.getByRole('navigation', { name: '工具导航' })).toBeVisible()
-  await expect(page.getByLabel('选择工具')).toBeHidden()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const desktopWorkspaceWidth = await page
+    .locator('.workspace')
+    .evaluate((element) => element.getBoundingClientRect().width)
+  expect(desktopWorkspaceWidth).toBe(1280)
 })
 
 test('resizes and focuses the shared text workspace', async ({ page }, testInfo) => {

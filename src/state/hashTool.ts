@@ -1,52 +1,67 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export const TOOL_IDS = ['json', 'base64', 'url', 'url-params', 'timestamp'] as const
 export type ToolId = (typeof TOOL_IDS)[number]
-const ACTIVE_TOOL_KEY = 'personal-tools:active-tool'
+export type ActiveView = 'home' | ToolId
+
+export function isToolId(value: string | null | undefined): value is ToolId {
+  return Boolean(value && TOOL_IDS.includes(value as ToolId))
+}
 
 export function parseToolHash(hash: string): ToolId | null {
   const candidate = hash.replace(/^#\//, '')
-  return TOOL_IDS.includes(candidate as ToolId) ? (candidate as ToolId) : null
+  return isToolId(candidate) ? candidate : null
+}
+
+export function parseViewHash(hash: string): ActiveView | null {
+  if (hash === '' || hash === '#' || hash === '#/') return 'home'
+  return parseToolHash(hash)
 }
 
 export function toolHash(tool: ToolId): string {
   return `#/${tool}`
 }
 
-export function readStoredTool(): ToolId | null {
-  const value = window.localStorage.getItem(ACTIVE_TOOL_KEY)
-  return TOOL_IDS.includes(value as ToolId) ? (value as ToolId) : null
+export function viewHash(view: ActiveView): string {
+  return view === 'home' ? '#/' : toolHash(view)
 }
 
-function initialTool(): ToolId {
-  if (location.hash) return parseToolHash(location.hash) ?? 'json'
-  return readStoredTool() ?? 'json'
+function initialView(): ActiveView {
+  return parseViewHash(location.hash) ?? 'home'
 }
 
-export function useHashTool() {
-  const [tool, setToolState] = useState<ToolId>(initialTool)
+export function useHashView() {
+  const [view, setViewState] = useState<ActiveView>(initialView)
 
   useEffect(() => {
-    if (!parseToolHash(location.hash)) history.replaceState(null, '', toolHash(tool))
+    if (!parseViewHash(location.hash)) {
+      history.replaceState(null, '', '#/')
+    }
+
     const onHashChange = () => {
-      const nextTool = parseToolHash(location.hash)
-      if (nextTool) {
-        setToolState(nextTool)
+      const nextView = parseViewHash(location.hash)
+      if (nextView) {
+        setViewState(nextView)
         return
       }
-      history.replaceState(null, '', toolHash('json'))
-      setToolState('json')
+      history.replaceState(null, '', '#/')
+      setViewState('home')
     }
+
     addEventListener('hashchange', onHashChange)
     return () => removeEventListener('hashchange', onHashChange)
-  }, [tool])
+  }, [])
 
-  useEffect(() => window.localStorage.setItem(ACTIVE_TOOL_KEY, tool), [tool])
+  const setView = useCallback((next: ActiveView) => {
+    const targetHash = viewHash(next)
+    setViewState(next)
+    if (next === 'home' && (location.hash === '' || location.hash === '#' || location.hash === '#/')) {
+      return
+    }
+    if (location.hash !== targetHash) {
+      location.hash = targetHash
+    }
+  }, [])
 
-  const setTool = (next: ToolId) => {
-    if (location.hash === toolHash(next)) setToolState(next)
-    else location.hash = toolHash(next)
-  }
-
-  return [tool, setTool] as const
+  return [view, setView] as const
 }

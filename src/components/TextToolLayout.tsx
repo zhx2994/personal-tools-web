@@ -1,4 +1,4 @@
-import { Maximize2, Minimize2 } from 'lucide-react'
+import { AlertCircle, Maximize2, Minimize2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { CopyButton } from './CopyButton'
@@ -75,7 +75,7 @@ export function TextToolLayout(props: TextToolLayoutProps) {
   }
 
   const togglePanelFocus = (panel: 'input' | 'output') => {
-    setFocusedPanel((current) => current === panel ? null : panel)
+    setFocusedPanel((current) => (current === panel ? null : panel))
   }
 
   const panelFocusButton = (panel: 'input' | 'output') => {
@@ -89,7 +89,7 @@ export function TextToolLayout(props: TextToolLayoutProps) {
         aria-label={isFocused ? `恢复${panelName}双栏视图` : `放大${panelName}`}
         title={isFocused ? '恢复双栏视图' : '放大编辑区'}
       >
-        {isFocused ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+        {isFocused ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
       </button>
     )
   }
@@ -97,32 +97,56 @@ export function TextToolLayout(props: TextToolLayoutProps) {
   return (
     <section className="tool-page text-tool-page">
       <header className="tool-header">
-        <div>
-          <p className="eyebrow">本地工具</p>
+        <div className="tool-header-main">
           <h1>{props.title}</h1>
+          <p className="tool-description">{props.description}</p>
         </div>
-        <p>{props.description}</p>
       </header>
+
       <div className="tool-toolbar">
         <div className="transform-actions" role="group" aria-label={`${props.title}操作`}>
-          {props.actions.map((action) => (
-            <button type="button" className="primary-button" key={action.label} onClick={action.onRun}>
-              {action.label}
-            </button>
-          ))}
+          {props.actions.map((action, index) => {
+            const isPrimary = action.label === props.shortcutLabel || (index === 0 && !props.actions.some((item) => item.label === props.shortcutLabel))
+            return (
+              <button
+                type="button"
+                className={isPrimary ? 'primary-button' : 'secondary-button'}
+                data-active-action={isPrimary || undefined}
+                key={action.label}
+                onClick={action.onRun}
+              >
+                {action.label}
+              </button>
+            )
+          })}
         </div>
         <div className="action-row">
-          <button className="secondary-button" onClick={props.onExample}>示例</button>
-          <button className="quiet-button" onClick={props.onClear}>清空</button>
-          <span className="shortcut">⌘/Ctrl + Enter：{props.shortcutLabel}</span>
+          <button type="button" className="secondary-button" onClick={props.onExample}>示例</button>
+          <button type="button" className="quiet-button" onClick={props.onClear}>清空</button>
+          <span className="shortcut">
+            <kbd className="kbd-key">⌘/Ctrl</kbd>
+            <kbd className="kbd-key">↵</kbd>
+            <span>{props.shortcutLabel}</span>
+          </span>
         </div>
       </div>
-      {props.error && <p className="error-message workspace-error" role="alert">{props.error}</p>}
+
+      {props.error && (
+        <div className="workspace-error" role="alert">
+          <AlertCircle size={15} aria-hidden="true" />
+          <span>{props.error}</span>
+        </div>
+      )}
+
       <div
         ref={editorGridRef}
         className="editor-grid"
         data-focused={focusedPanel ?? undefined}
-        style={focusedPanel ? undefined : { gridTemplateColumns: `minmax(0, ${splitRatio}fr) 12px minmax(0, ${100 - splitRatio}fr)` }}
+        style={
+          focusedPanel
+            ? undefined
+            : { gridTemplateColumns: `minmax(0, ${splitRatio}fr) 12px minmax(0, ${100 - splitRatio}fr)` }
+        }
       >
         {focusedPanel !== 'output' && (
           <div className="editor-panel">
@@ -138,10 +162,12 @@ export function TextToolLayout(props: TextToolLayoutProps) {
               value={props.input}
               onChange={(event) => props.onInputChange(event.target.value)}
               onKeyDown={onKeyDown}
+              placeholder="粘贴或输入内容…"
               spellCheck={false}
             />
           </div>
         )}
+
         {!focusedPanel && (
           <div
             className="editor-splitter"
@@ -163,8 +189,9 @@ export function TextToolLayout(props: TextToolLayoutProps) {
             <span aria-hidden="true" />
           </div>
         )}
+
         {focusedPanel !== 'input' && (
-          <div className="editor-panel">
+          <div className="editor-panel editor-panel-output">
             <div className="editor-panel-header">
               <label htmlFor={outputId}>{props.outputLabel}</label>
               <div className="editor-panel-actions">
@@ -173,7 +200,13 @@ export function TextToolLayout(props: TextToolLayoutProps) {
                 {panelFocusButton('output')}
               </div>
             </div>
-            <textarea id={outputId} value={props.output} readOnly spellCheck={false} />
+            <textarea
+              id={outputId}
+              value={props.output}
+              readOnly
+              placeholder="转换结果将显示在这里"
+              spellCheck={false}
+            />
           </div>
         )}
       </div>

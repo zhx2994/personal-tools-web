@@ -1,9 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { parseToolHash, readStoredTool, toolHash, type ToolId } from './hashTool'
+import { describe, expect, it } from 'vitest'
+import {
+  parseToolHash,
+  parseViewHash,
+  toolHash,
+  viewHash,
+  type ActiveView,
+  type ToolId,
+} from './hashTool'
 
 describe('tool hash state', () => {
-  beforeEach(() => window.localStorage.clear())
-
   it.each<[string, ToolId | null]>([
     ['#/json', 'json'],
     ['#/base64', 'base64'],
@@ -11,19 +16,26 @@ describe('tool hash state', () => {
     ['#/url-params', 'url-params'],
     ['#/timestamp', 'timestamp'],
     ['#/unknown', null],
+    ['#/', null],
     ['', null],
-  ])('parses %s', (hash, expected) => {
+  ])('parses tool hash %s', (hash, expected) => {
     expect(parseToolHash(hash)).toBe(expected)
   })
 
-  it('creates a stable shareable hash', () => {
-    expect(toolHash('timestamp')).toBe('#/timestamp')
+  it.each<[string, ActiveView | null]>([
+    ['', 'home'],
+    ['#', 'home'],
+    ['#/', 'home'],
+    ['#/json', 'json'],
+    ['#/url-params', 'url-params'],
+    ['#/unknown', null],
+  ])('parses view hash %s', (hash, expected) => {
+    expect(parseViewHash(hash)).toBe(expected)
   })
 
-  it('restores a valid last-used tool only when the hash is absent', () => {
-    window.localStorage.setItem('personal-tools:active-tool', 'url')
-    expect(readStoredTool()).toBe('url')
-    window.localStorage.setItem('personal-tools:active-tool', 'unknown')
-    expect(readStoredTool()).toBeNull()
+  it('creates stable shareable hashes', () => {
+    expect(toolHash('timestamp')).toBe('#/timestamp')
+    expect(viewHash('home')).toBe('#/')
+    expect(viewHash('json')).toBe('#/json')
   })
 })

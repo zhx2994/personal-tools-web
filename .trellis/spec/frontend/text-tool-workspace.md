@@ -40,7 +40,7 @@ when the tool contract genuinely differs and the behavior remains reusable.
 
 | Area | Requirement |
 |---|---|
-| Desktop shell | Sidebar at widths above 840px; full-width top header at 840px and below |
+| Shell navigation | Sticky 60px top bar with Home breadcrumb, `⌘K` command palette switcher, pin toggle, and clear-data button; no permanent sidebar eating desktop workspace width |
 | Split layout | Resizable input/output columns above 960px |
 | Narrow layout | Stacked panels at 960px and below; no page-level horizontal overflow |
 | Split bounds | Input ratio is clamped to 25–75%; double-click resets to 50% |
@@ -48,9 +48,9 @@ when the tool contract genuinely differs and the behavior remains reusable.
 | Separator semantics | `role="separator"`, vertical orientation, min/max/now/value text, keyboard focus |
 | Focus mode | Input or output can occupy the editor region and restore without payload loss |
 | Editor height | Viewport-aware desktop height; independently scrollable payload surfaces |
-| Touch target | Mode, copy, focus, and primary action controls are at least 44×44px |
+| Touch target | Mode, copy, focus, topbar icon, and primary action controls are at least 44×44px |
 | Data | Layout state never changes transform values, routes, stored drafts, or privacy behavior |
-| Transform actions | Each named button executes immediately on current input; no separate mode selection and Execute button |
+| Transform actions | Each named button executes immediately on current input; only the active/last action uses primary black ink styling while peers remain crisp secondary buttons |
 | Input labels | Bidirectional tools use neutral input/result labels so users can paste either representation first |
 | Shortcut | Ctrl/Cmd+Enter repeats the last action; `shortcutLabel` explicitly names it |
 | Dependencies | Use React, CSS, and existing Lucide icons; no split-pane/editor package by default |

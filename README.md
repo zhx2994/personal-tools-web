@@ -1,7 +1,8 @@
 # 个人工具箱
 
-一个完全在浏览器本地运行的静态工具网站，包含 JSON、Base64、URL 组件、URL 参数与 JSON
-互转和时间戳转换。
+一个完全在浏览器本地运行的静态工具网站，采用「工具总览首页 + 专注工具页 + `⌘K` 全局速搜」结构，当前包含 JSON、Base64、URL 组件、URL 参数与 JSON 互转和时间戳转换，并可平滑扩展至数十个个人工具。
+
+视觉规范见根目录 [`DESIGN.md`](./DESIGN.md)。
 
 ## 本地运行
 
@@ -41,7 +42,7 @@ npm run test:e2e
    sudo systemctl reload nginx
    ```
 
-7. 访问 `https://实际域名/#/json` 验证站点。
+7. 访问 `https://实际域名/`（工具总览）或 `https://实际域名/#/json` 验证站点。
 
 部署前也可以在本机使用 Docker 仅做语法检查（不会修改服务器）：
 
@@ -64,12 +65,11 @@ auth_basic_user_file /etc/nginx/.htpasswd-personal-tools;
 
 ## 隐私
 
-转换逻辑不调用后端接口。输入草稿仅保存在当前浏览器的 `localStorage`，可以通过侧栏“清除本地数据”删除。
+转换逻辑不调用后端接口，也不请求外部字体或统计脚本。输入草稿、收藏和最近记录仅保存在当前浏览器的 `localStorage`，可以通过顶栏“清除本地数据”一键删除。
 
 ## 新增工具
 
-1. 在 `src/tools/<tool-name>/` 创建纯转换函数、测试和界面组件。
+1. 在 `src/tools/<tool-name>/` 创建纯转换函数、测试和界面组件（文本双栏类工具直接复用 `src/components/TextToolLayout.tsx`，界面规范遵循 `DESIGN.md`）。
 2. 把工具标识加入 `src/state/hashTool.ts` 的 `TOOL_IDS`。
-3. 把导航元数据加入 `src/tools/registry.ts`。
-4. 把界面组件加入 `src/App.tsx` 的 `toolViews`。
-5. 为核心转换、组件操作和移动端入口补充测试。
+3. 在 `src/tools/registry.ts` 注册工具元数据（`id`、`label`、`description`、`category`、`keywords`、`icon`、`component`），即可自动接入首页卡片、分类筛选、搜索、收藏、最近使用与 `⌘K` 命令面板。
+4. 为核心转换与界面交互补充测试。

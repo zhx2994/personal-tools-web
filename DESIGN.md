@@ -58,7 +58,10 @@ description: >-
 |---|---|---|---|
 | `data`（数据格式） | `#eff6ff` | `#dbeafe` | `#0070f3` |
 | `encoding`（编码转换） | `#ecfeff` | `#cffafe` | `#0891b2` |
+| `security`（安全摘要） | `#ecfdf5` | `#a7f3d0` | `#059669` |
+| `text`（文本处理） | `#fff1f2` | `#fecdd3` | `#e11d48` |
 | `time`（时间日期） | `#fffbeb` | `#fde68a` | `#d97706` |
+| `generator`（生成工具） | `#fff7ed` | `#fed7aa` | `#ea580c` |
 | 其他未来分类默认 | `#f0f9ff` | `#bae6fd` | `#0284c7` |
 
 ## 3. Typography Rules

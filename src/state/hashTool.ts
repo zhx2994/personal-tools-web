@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export const TOOL_IDS = ['json', 'base64', 'url', 'url-params', 'timestamp'] as const
+export const TOOL_IDS = [
+  'json',
+  'base64',
+  'url',
+  'url-params',
+  'escape',
+  'jwt',
+  'hash',
+  'diff',
+  'timestamp',
+  'cron',
+  'uuid',
+] as const
 export type ToolId = (typeof TOOL_IDS)[number]
 export type ActiveView = 'home' | ToolId
 

@@ -5,7 +5,13 @@ const TOOL_LABELS: Record<string, string> = {
   base64: 'Base64',
   url: 'URL 组件',
   'url-params': 'URL 参数 ↔ JSON',
+  escape: '字符串转义 / Unicode',
+  jwt: 'JWT 解析',
+  hash: '哈希 & HMAC',
+  diff: '文本对比',
   timestamp: '时间戳',
+  cron: 'Cron 表达式',
+  uuid: 'UUID & 随机密钥',
 }
 
 async function openToolViaPalette(page: import('@playwright/test').Page, tool: string) {
@@ -272,4 +278,50 @@ test('resizes and focuses the shared text workspace', async ({ page }, testInfo)
   await expect(page.getByLabel('JSON 输出')).toHaveValue(
     '{\n  "items": [\n    1,\n    2,\n    3\n  ],\n  "nested": {\n    "ok": true\n  }\n}',
   )
+})
+
+test('runs escape, JWT, hash, UUID, diff, and cron tools locally without overflow', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+
+  await page.goto('/#/escape')
+  await page.getByLabel('输入内容').fill('"{\\"name\\":\\"\\u5de5\\u5177\\"}"')
+  await page.getByRole('button', { name: '反转义' }).click()
+  await expect(page.getByLabel('处理结果')).toHaveValue('{"name":"工具"}')
+
+  await page.goto('/#/jwt')
+  await page.getByRole('button', { name: '示例' }).click()
+  await expect(page.getByText(/有效期内/)).toBeVisible()
+  await expect(page.getByLabel('JWT Payload JSON')).toContainText('个人工具箱示例')
+
+  await page.goto('/#/hash')
+  await page.getByLabel('待计算文本').fill('abc')
+  await expect(page.getByText('900150983cd24fb0d6963f7d28e17f72')).toBeVisible()
+  await page.getByLabel('期望哈希比对').fill('900150983cd24fb0d6963f7d28e17f72')
+  await expect(page.getByRole('status')).toContainText('校验通过：与 MD5')
+
+  await page.goto('/#/uuid')
+  await expect(page.getByText('共 5 条')).toBeVisible()
+  await page.getByRole('button', { name: 'API 密钥' }).click()
+  await expect(page.getByLabel('密钥前缀')).toHaveValue('sk_')
+
+  await page.goto('/#/diff')
+  await page.getByRole('button', { name: '示例' }).click()
+  await expect(page.getByText(/\+3 新增/)).toBeVisible()
+  const diffWidths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(diffWidths.content).toBeLessThanOrEqual(diffWidths.viewport)
+
+  await page.goto('/#/cron')
+  await page.getByRole('button', { name: /每天 02:00/ }).click()
+  await expect(page.getByRole('heading', { name: '未来 10 次执行时间' })).toBeVisible()
+  const cronWidths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(cronWidths.content).toBeLessThanOrEqual(cronWidths.viewport)
+
+  expect(errors).toEqual([])
 })
